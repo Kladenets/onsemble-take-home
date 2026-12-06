@@ -1,24 +1,33 @@
-# onsemble-take-home
-Take home onsemble coding project
+# Counter catalog
 
-## GitHub Codespaces
+A local product search demo for counter staff. Search the 38-product sample catalog by SKU, description, brand, or size, with typo tolerance and support for common shorthand and fraction forms.
 
-The devcontainer provides Node.js 24, npm, and Docker-in-Docker with Compose. You can also run the search setup locally with Node 24, npm, and Docker Compose.
+## Prerequisites
 
-## Run the Elasticsearch demo setup
+- **Local clone:** Node.js 24, npm, and a running Docker engine with Docker Compose. Use Linux, macOS, or WSL2 on Windows. Keep ports 9200 and 5173 available.
+- **Codespaces:** The devcontainer supplies the same tools and forwards the app port.
+
+## Run the demo
 
 ```sh
 npm ci
 npm run elastic:start
 npm run seed
+npm run dev
 ```
 
-The start command installs or starts Elasticsearch 9.5.1 on loopback using Elastic Start Local. The seed command reads the generated credentials from `elastic-start-local/.env` and loads the sample CSV into `onsemble-products`. Repeat runs leave a complete catalog unchanged. For browser development, the allowed origin defaults to `http://localhost:5173`; set `ELASTICSEARCH_APP_ORIGIN` when starting Elasticsearch if the app uses a different origin.
+Open [localhost:5173](http://localhost:5173) locally, or the private **Product search** port in Codespaces. Try `¾ copper elbow`, `coupilng w/stop`, or `CU-90-075`. Click a result to expand or collapse its details.
+
+Start Local runs Elasticsearch 9.5.1 on loopback. The seed command loads the sample CSV into `onsemble-products` and leaves a complete catalog unchanged on repeat runs. Vite forwards only the catalog search endpoint and reads the generated Elasticsearch key from `elastic-start-local/.env` server-side. The browser uses the same origin as the app.
+
+## Checks
 
 ```sh
-npm test                  # Unit tests; Docker not required
+npm test                  # Unit and UI tests; Docker not required
 npm run test:integration  # Disposable Elasticsearch container; Docker required
-npm run typecheck
+npm run build             # Type-check and build without a running Elasticsearch instance
 ```
 
-The browser UI is a separate implementation stage; its requirements are in [`requirements/UI.md`](requirements/UI.md).
+Use `npm run dev` to run live search. The static build does not include the local Elasticsearch proxy.
+
+See [`requirements/UI.md`](requirements/UI.md) for scope and [`NEXT_STEPS.md`](NEXT_STEPS.md) for follow-up work.

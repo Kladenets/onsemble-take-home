@@ -11,11 +11,8 @@
 
 - Run one local Elasticsearch instance with Elastic Start Local and Docker Compose. Pin Elasticsearch 9.5.1 for both the local demo and Testcontainers. Kibana is optional for inspection.
 - Keep the instance private to the Codespace. Do not commit generated Start Local files, credentials, or secrets.
-- Use Elastic Search UI's Elasticsearch connector from the browser to query the local index; an application API proxy is not required for this private demo. Configure CORS to allow only the app's development origin and the connector's required methods and headers, including browser preflight, `Authorization`, and `Content-Type`; do not use a wildcard origin or expose Elasticsearch publicly.
-- Start Local requires authentication and writes a per-install `ES_LOCAL_API_KEY` to the ignored `elastic-start-local/.env` file. Use that key for the direct browser connector; do not commit it, since each clone gets its own Elasticsearch instance and key.
-- Start Local creates this key as `elastic` without narrowing its privileges. The browser can inspect and use it, including to change or delete data. Accept this tradeoff only for the private, local demo with sample data; do not use the key in a public or deployed app.
-- The development server may read only `ES_LOCAL_API_KEY` from the generated `.env` and pass it to the browser connector. Do not expose the whole `.env` file, and do not include the key in a production build.
-- Verify a search in the Codespaces browser early. If private forwarding or CORS blocks direct access, use a same-origin Vite development proxy and keep the key in Vite. No separate backend service is required.
+- Use Elastic Search UI's Elasticsearch connector in the browser with a same-origin Vite development proxy. Private Codespaces forwarding blocked a direct Elasticsearch preflight. Forward only `POST` searches on `onsemble-products`; no separate backend service is required.
+- Read the per-install `ES_LOCAL_API_KEY` from the ignored `elastic-start-local/.env` file in the development server. Start Local gives this key broad privileges, so keep it in Vite and out of browser code, builds, and Git.
 - Document the fresh-clone path: `npm ci`, start local Elasticsearch, seed the catalog, then run the Vite dev server.
 - Elasticsearch Basic features must be sufficient; do not depend on trial-only features.
 

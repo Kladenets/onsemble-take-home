@@ -75,3 +75,9 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Assumption:** Prioritize fast scanning, useful product information, and few clicks. Do not design around advertising, product promotion, or conversion.
 - **Why:** The primary user is counter staff helping a customer complete an order.
 - **If this is wrong:** Revisit the information hierarchy and consider customer-facing discovery or merchandising needs.
+
+## A13. Sample prices are displayed in USD
+
+- **Assumption:** Format the sample's numeric prices as US dollars.
+- **Why:** The CSV has a price column and no currency field.
+- **If this is wrong:** Use the actual catalog currency and the staff member's locale for formatting.
