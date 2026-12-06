@@ -1,8 +1,14 @@
 # Next steps
 
+- Add a multi-product list with quantities. Adding an item again increases its quantity; staff can remove items. Keep selected products in search results and mark them as selected instead of hiding them.
+- Add saved-list persistence and exact-SKU reconciliation, with recent-search history if useful. Show current catalog data for matches; retain missing items with saved SKU, brand, and size, marked unavailable.
+- Explore an expandable product detail view for the full description, category, and unit without crowding result rows.
+- Let staff choose which fields appear in results; add checkbox filters using Elasticsearch terms aggregations and save commonly used searches or filters.
+- Improve mobile layout and interaction after the desktop workflow works well.
+- Add copy/export for the gathered product list.
+- If the demo is productized, proxy Elasticsearch through a backend, use scoped credentials, connect a real product-data source, and deploy the app.
 - Add cautious size extraction and exact normalized-size filtering for unambiguous inputs.
 - Generate a larger catalog and benchmark indexing, storage, and search before setting a scale target.
 - Capture search misses as synonym suggestions for human review; never trust them automatically.
 - Add a “Find similar products” action for saved items whose SKUs are no longer in the catalog; let users choose replacements rather than silently swapping products.
-- Explore exporting selected products and retaining selections or recent searches in the browser.
 - Add end-to-end tests for the full application flow.

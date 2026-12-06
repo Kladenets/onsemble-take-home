@@ -8,11 +8,11 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Why:** The initial search experience and normalization rules need a language scope; English is the starting point.
 - **If this is wrong:** Support the relevant additional languages, including language-aware query analysis and aliases, and verify that the product catalog contains suitable translated terms.
 
-## A2. Customers commonly order multiple products together
+## A2. Counter tasks often involve multiple products
 
-- **Assumption:** A typical task involves finding and gathering several products, not just looking up one item.
+- **Assumption:** A typical counter task may involve finding several products. The first UI stage focuses on product search; gathering products into a list is later work.
 - **Why:** The assignment describes turning a materials list into an order, and counter staff need to collect related items.
-- **If this is wrong:** Keep the interaction focused on fast single-item lookup and avoid making a multi-item selection list the main workflow.
+- **If this is wrong:** Keep the experience focused on single-item lookup and omit the later selection-list workflow.
 
 ## A3. Customers share common product terminology
 
@@ -32,11 +32,11 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Why:** The assignment is about helping contractors and counter staff prepare orders through Onsemble's ordering workflow.
 - **If this is wrong:** Revisit access control, customer identity, public catalog visibility, and whether search needs to work as a standalone product-discovery experience.
 
-## A6. Customers can search, but cannot submit orders themselves
+## A6. Counter staff are the primary users
 
-- **Assumption:** Customers may use the search tool to gather products and bring a list of SKUs to counter staff, but ordering remains staff-assisted.
-- **Why:** A customer-facing search can help prepare an accurate order without assuming that checkout or payment belongs in this demo.
-- **If this is wrong:** If customers can place orders, add the appropriate order review, pricing/availability validation, and submission flow. If customers cannot operate the tool themselves, optimize it for counter staff assisting them.
+- **Assumption:** Staff use the tool at the counter to help customers find products. Customers do not use it to submit orders.
+- **Why:** The demo supports an internal counter workflow; staff need to find the right products while helping a customer.
+- **If this is wrong:** If customers operate the tool themselves, revisit access, catalog visibility, and the customer-facing workflow. If customers can submit orders, add order review and submission requirements.
 
 ## A7. Exporting a gathered product list could be useful
 
@@ -46,16 +46,16 @@ Track assumptions made while shaping and building the demo. For each one, note w
 
 ## A8. The search interface should be accessible and straightforward
 
-- **Assumption:** Customers have varying levels of web experience, so the interface should be easy to understand and operable without relying on search expertise.
-- **Why:** A counter tool is useful only if customers and staff can quickly enter a query, understand results, and gather the right products.
+- **Assumption:** Staff have varying levels of web experience. Keep the interface straightforward, follow WCAG accessibility guidance, and make search and results keyboard navigable.
+- **Why:** Staff need to enter queries and understand results quickly, without relying on search expertise or a mouse.
 - **If this is wrong:** Do not remove accessibility basics; instead, tailor guidance and workflow complexity to observed users and their familiarity.
 
-## A9. Saved search state should persist and reconcile with the catalog
+## A9. A future saved product list should reconcile with the catalog
 
-- **Assumption:** Keep selected products and recent searches in the same browser between visits. SKUs stay stable, but new products may be added and old products retired.
-- **Behavior:** On load, restore the saved list and look up its SKUs in the current catalog using exact SKU matches. Use current catalog details for matches. For each SKU not found, keep the saved entry and its identifying details in the list, and visibly mark it as unavailable in the current catalog. Do not silently remove it.
-- **Why:** Customers may return to a saved list after the catalog changes and still need the retired items, even if they must find updated SKUs.
-- **If this is wrong:** If SKUs can change or be reused, reconcile saved entries using a stable product identifier or explicit SKU history instead. If retired items should not remain visible, provide a clear user-controlled way to remove them.
+- **Assumption / future feature:** If a saved product list is added, retain it between visits. SKUs stay stable, but products may be added or retired. Recent-search persistence is also a possible follow-up.
+- **Behavior if implemented:** On load, look up saved SKUs in the current catalog using exact matches. Use current details for matches. Keep missing entries with their saved SKU, brand, and size, and mark them unavailable. Do not silently remove them or present stale price or stock as current.
+- **Why:** Staff may return to a list after the catalog changes; a retired item may still be needed, even if they must find its replacement SKU.
+- **If this is wrong:** If SKUs can change or be reused, reconcile using a stable product identifier or SKU history. If missing entries should not remain, provide a clear user-controlled way to remove them.
 - **Provisional approach:** Prefer `localStorage` for this browser-only state: it is simple, offers more room than cookies, and is not automatically sent with every HTTP request. It is also accessible to page JavaScript and stays on that browser/device, so do not store sensitive data and provide a way to clear it. Cookies are more suitable when the server needs the state on requests or needs server-controlled attributes such as `HttpOnly`; they are size-limited and are automatically sent with matching requests. Cookie-consent requirements depend on jurisdiction and purpose, so revisit them if cookies or nonessential tracking are introduced. This is a tradeoff note, not a final implementation choice.
 
 ## A10. Initial search synonyms are demo assumptions
@@ -66,6 +66,12 @@ Track assumptions made while shaping and building the demo. For each one, note w
 
 ## A11. Primary use is desktop at the counter
 
-- **Assumption:** Staff will use the app mostly on desktop while helping customers place orders. Design desktop-first, while keeping the app usable on mobile.
+- **Assumption:** Staff will use the app mostly on desktop while helping customers place orders. Prioritize desktop in the MVP; broader mobile layout work can come later.
 - **Why:** The demo supports a counter workflow, where staff are likely to use a workstation.
-- **If this is wrong:** Prioritize mobile and touch interactions more heavily, while retaining a usable desktop layout.
+- **If this is wrong:** Prioritize mobile and touch interactions earlier.
+
+## A12. The UI is an internal work tool, not a sales page
+
+- **Assumption:** Prioritize fast scanning, useful product information, and few clicks. Do not design around advertising, product promotion, or conversion.
+- **Why:** The primary user is counter staff helping a customer complete an order.
+- **If this is wrong:** Revisit the information hierarchy and consider customer-facing discovery or merchandising needs.

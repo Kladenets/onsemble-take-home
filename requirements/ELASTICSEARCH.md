@@ -11,6 +11,10 @@
 
 - Run one local Elasticsearch instance with Elastic Start Local in the Codespace. Kibana may be used to inspect data and test analyzers.
 - Keep the instance private to the Codespace. Do not commit generated Start Local files, credentials, or secrets.
+- Use Elastic Search UI's Elasticsearch connector from the browser to query the local index; an application API proxy is not required for this private demo. Configure CORS to allow only the app's development origin and the connector's required methods and headers, including browser preflight, `Authorization`, and `Content-Type`; do not use a wildcard origin or expose Elasticsearch publicly.
+- Start Local requires authentication and writes a per-install `ES_LOCAL_API_KEY` to the ignored `elastic-start-local/.env` file. Use that key for the direct browser connector; do not commit it, since each clone gets its own Elasticsearch instance and key.
+- Start Local creates this key as `elastic` without narrowing its privileges. The browser can inspect and use it, including to change or delete data. Accept this tradeoff only for the private, local demo with sample data; do not use the key in a public or deployed app.
+- The development server may read only `ES_LOCAL_API_KEY` from the generated `.env` and pass it to the browser connector. Do not expose the whole `.env` file, and do not include the key in a production build.
 - Elasticsearch Basic features must be sufficient; do not depend on trial-only features.
 
 ## Product index and data
@@ -58,3 +62,6 @@
 ## Reference
 
 - [Create a custom analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/create-custom-analyzer)
+- [Elastic Search UI](https://www.elastic.co/docs/reference/search-ui)
+- [Elasticsearch connector for Search UI](https://www.elastic.co/docs/reference/search-ui/api-connectors-elasticsearch)
+- [Elastic Start Local](https://github.com/elastic/start-local)
