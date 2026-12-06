@@ -7,6 +7,7 @@
 - Improve mobile layout and interaction after the desktop workflow works well.
 - Add copy/export for the gathered product list.
 - If the demo is productized, proxy Elasticsearch through a backend, use scoped credentials, connect a real product-data source, and deploy the app.
+- Map the remaining Unicode fraction glyphs. Normalize mixed-number forms like `1-1/2`, `1 1/2`, and `1½` to one token (`1-1/2`). When input is ambiguous, search both interpretations: `2 1/2 elbows` can return both `1/2`-inch and `2-1/2`-inch elbows without assuming a quantity.
 - Add cautious size extraction and exact normalized-size filtering for unambiguous inputs.
 - Generate a larger catalog and benchmark indexing, storage, and search before setting a scale target.
 - Capture search misses as synonym suggestions for human review; never trust them automatically.
