@@ -1,0 +1,7 @@
+services:
+  elasticsearch:
+    environment:
+      http.cors.enabled: 'true'
+      http.cors.allow-origin: '${ELASTICSEARCH_APP_ORIGIN}'
+      http.cors.allow-methods: 'OPTIONS, POST'
+      http.cors.allow-headers: 'Authorization, Content-Type'

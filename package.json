@@ -1,0 +1,25 @@
+{
+  "name": "onsemble-take-home",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "elastic:start": "node scripts/start-elasticsearch.ts",
+    "seed": "node scripts/seed.ts",
+    "test": "vitest run --exclude '**/*.integration.test.ts'",
+    "test:integration": "vitest run integration.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "~9.5.1",
+    "csv-parse": "^7.0.3"
+  },
+  "devDependencies": {
+    "@testcontainers/elasticsearch": "^12.2.2",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
