@@ -8,12 +8,12 @@
 - If the demo is productized, proxy Elasticsearch through a backend, use scoped credentials, and connect a real product-data source.
 - Map the remaining Unicode fraction glyphs. Normalize mixed-number forms like `1-1/2`, `1 1/2`, and `1½` to one token (`1-1/2`). When input is ambiguous, search both interpretations: `2 1/2 elbows` can return both `1/2`-inch and `2-1/2`-inch elbows without assuming a quantity.
 - Add cautious size extraction and exact normalized-size filtering for unambiguous inputs.
-- Generate a larger catalog and benchmark indexing, storage, and search before setting a scale target.
+- Generate 10–15 million unique synthetic products in the sample catalog's style and index them in a separate index in the local Elasticsearch container. Benchmark bulk indexing, storage, and representative search workloads while varying primary-shard counts (including one or two additional shards) and replica settings. On a single-node container replicas stay unassigned, so use a multi-node setup if testing replica allocation or failover.
 - Capture search misses as synonym suggestions for human review; never trust them automatically.
 - Add a “Find similar products” action for saved items whose SKUs are no longer in the catalog; let users choose replacements rather than silently swapping products.
 
 ## CI and deployment
 
 - Add GitHub Actions workflows to build the app and run unit, UI, and Elasticsearch integration tests on pull requests. Require passing checks before merging.
-- Add browser end-to-end tests against Elasticsearch for the main search flow, result details, and error recovery. Run them in CI.
+- Add browser end-to-end tests against Elasticsearch for the main search flow, result details, and error recovery. Run them in CI, including automated axe-core checks; complete a manual WCAG 2.2 AA review as well.
 - Automate deployment of validated builds once the app is ready to deploy.

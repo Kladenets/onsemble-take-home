@@ -129,3 +129,9 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Assumption:** Reviewers can run a private, sample-only demo with Node.js and Docker. Codespaces is optional, and Vite's development proxy is enough for local review.
 - **Why:** The assignment asks for a runnable repo and does not require deployment.
 - **If this is wrong:** Provide a hosted demo with a backend, scoped Elasticsearch access, and deployment checks.
+
+## A22. Production product data is richer than the sample
+
+- **Assumption / future architecture:** The 38-row CSV is only a simplified search catalog. A production catalog will likely contain more attributes and related data, and Elasticsearch may be a search index rather than the authoritative product database. After Elasticsearch finds candidate products, a backend may use their stable IDs to fetch or enrich full product details from a catalog database or service.
+- **Why:** The sample has only a small set of flat fields, while real product details may live in other systems and change at different rates.
+- **If this is wrong:** Keep Elasticsearch as the source for all result details, or choose another architecture based on the real catalog. If enrichment is needed, define which fields are indexed versus fetched, how stale or missing records are handled, and how the added lookup affects latency.
