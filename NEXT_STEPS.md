@@ -5,10 +5,15 @@
 - Let staff choose which fields appear in results; add checkbox filters using Elasticsearch terms aggregations and save commonly used searches or filters.
 - Improve mobile layout and interaction after the desktop workflow works well.
 - Add copy/export for the gathered product list.
-- If the demo is productized, proxy Elasticsearch through a backend, use scoped credentials, connect a real product-data source, and deploy the app.
+- If the demo is productized, proxy Elasticsearch through a backend, use scoped credentials, and connect a real product-data source.
 - Map the remaining Unicode fraction glyphs. Normalize mixed-number forms like `1-1/2`, `1 1/2`, and `1½` to one token (`1-1/2`). When input is ambiguous, search both interpretations: `2 1/2 elbows` can return both `1/2`-inch and `2-1/2`-inch elbows without assuming a quantity.
 - Add cautious size extraction and exact normalized-size filtering for unambiguous inputs.
 - Generate a larger catalog and benchmark indexing, storage, and search before setting a scale target.
 - Capture search misses as synonym suggestions for human review; never trust them automatically.
 - Add a “Find similar products” action for saved items whose SKUs are no longer in the catalog; let users choose replacements rather than silently swapping products.
-- Add end-to-end tests for the full application flow.
+
+## CI and deployment
+
+- Add GitHub Actions workflows to build the app and run unit, UI, and Elasticsearch integration tests on pull requests. Require passing checks before merging.
+- Add browser end-to-end tests against Elasticsearch for the main search flow, result details, and error recovery. Run them in CI.
+- Automate deployment of validated builds once the app is ready to deploy.
