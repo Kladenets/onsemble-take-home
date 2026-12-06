@@ -1,0 +1,35 @@
+{
+  "name": "Onsemble Take-Home Codespaces",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24.19.0",
+      "npmVersion": "12.2.0"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": true,
+      "dockerDashComposeVersion": "latest",
+      "installDockerBuildx": true
+    }
+  },
+  "runArgs": ["--init", "--privileged"],
+  "forwardPorts": [9200, 5601],
+  "portsAttributes": {
+    "9200": {
+      "label": "Elasticsearch",
+      "onAutoForward": "notify"
+    },
+    "5601": {
+      "label": "Kibana",
+      "onAutoForward": "notify"
+    }
+  },
+  "secrets": {
+    "OPENROUTER_API_KEY": {
+      "description": "OpenRouter API key, used by opencode.",
+      "documentationUrl": "https://openrouter.ai/keys"
+    }
+  },
+  "postCreateCommand": "npm install --global --allow-scripts=@opencode/cli @opencode/cli@latest"
+}
