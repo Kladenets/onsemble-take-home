@@ -14,8 +14,12 @@
     }
   },
   "runArgs": ["--init", "--privileged"],
-  "forwardPorts": [9200, 5601],
+  "forwardPorts": [5173, 9200, 5601],
   "portsAttributes": {
+    "5173": {
+      "label": "Product search",
+      "onAutoForward": "notify"
+    },
     "9200": {
       "label": "Elasticsearch",
       "onAutoForward": "notify"

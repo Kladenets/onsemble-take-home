@@ -6,6 +6,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
     "elastic:start": "node scripts/start-elasticsearch.ts",
     "seed": "node scripts/seed.ts",
     "test": "vitest run --exclude '**/*.integration.test.ts'",
@@ -14,12 +16,24 @@
   },
   "dependencies": {
     "@elastic/elasticsearch": "~9.5.1",
-    "csv-parse": "^7.0.3"
+    "@elastic/react-search-ui": "^1.24.2",
+    "@elastic/search-ui-elasticsearch-connector": "^1.24.2",
+    "@mantine/core": "^9.9.0",
+    "@mantine/hooks": "^9.9.0",
+    "csv-parse": "^7.0.3",
+    "react": "~19.2.0",
+    "react-dom": "~19.2.0"
   },
   "devDependencies": {
     "@testcontainers/elasticsearch": "^12.2.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.4",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }

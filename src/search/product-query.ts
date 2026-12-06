@@ -3,7 +3,7 @@ import { WHOLE_VALUE_FIELDS } from './product-index.ts';
 
 const searchableFields = ['description^3', 'brand^2', 'category', 'size^2', 'unit'];
 
-export function buildProductQuery(input: string): NonNullable<estypes.QueryDslQueryContainer> {
+export function buildProductQuery(input: string) {
   const query = input.trim();
   if (!query) return { match_none: {} };
 
@@ -38,5 +38,5 @@ export function buildProductQuery(input: string): NonNullable<estypes.QueryDslQu
         },
       ],
     },
-  };
+  } satisfies NonNullable<estypes.QueryDslQueryContainer>;
 }
