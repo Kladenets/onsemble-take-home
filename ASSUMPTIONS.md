@@ -50,11 +50,12 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Why:** A counter tool is useful only if customers and staff can quickly enter a query, understand results, and gather the right products.
 - **If this is wrong:** Do not remove accessibility basics; instead, tailor guidance and workflow complexity to observed users and their familiarity.
 
-## A9. Search state should persist in the browser
+## A9. Saved search state should persist and reconcile with the catalog
 
-- **Assumption:** It is useful to retain a customer's selected products and recent searches in the same browser between page visits or reloads.
-- **Why:** Customers may build a list over several searches or need to resume after navigating away.
-- **If this is wrong:** Keep state only for the current page/session and avoid restoring old selections unexpectedly.
+- **Assumption:** Keep selected products and recent searches in the same browser between visits. SKUs stay stable, but new products may be added and old products retired.
+- **Behavior:** On load, restore the saved list and look up its SKUs in the current catalog using exact SKU matches. Use current catalog details for matches. For each SKU not found, keep the saved entry and its identifying details in the list, and visibly mark it as unavailable in the current catalog. Do not silently remove it.
+- **Why:** Customers may return to a saved list after the catalog changes and still need the retired items, even if they must find updated SKUs.
+- **If this is wrong:** If SKUs can change or be reused, reconcile saved entries using a stable product identifier or explicit SKU history instead. If retired items should not remain visible, provide a clear user-controlled way to remove them.
 - **Provisional approach:** Prefer `localStorage` for this browser-only state: it is simple, offers more room than cookies, and is not automatically sent with every HTTP request. It is also accessible to page JavaScript and stays on that browser/device, so do not store sensitive data and provide a way to clear it. Cookies are more suitable when the server needs the state on requests or needs server-controlled attributes such as `HttpOnly`; they are size-limited and are automatically sent with matching requests. Cookie-consent requirements depend on jurisdiction and purpose, so revisit them if cookies or nonessential tracking are introduced. This is a tradeoff note, not a final implementation choice.
 
 ## A10. Initial search synonyms are demo assumptions
@@ -62,3 +63,9 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Assumption:** For the MVP, `CU` means copper, `ELL` means elbow, and `PEX-A`/`PEX A` and `P-TRAP`/`P TRAP`/`PTRAP` are spelling variants.
 - **Why:** These forms appear in the sample product descriptions and provide concrete synonym cases to implement and test.
 - **If this is wrong:** Remove or revise the affected synonym rules. Do not treat these candidates as verified industry terminology or expand other abbreviations without evidence.
+
+## A11. Primary use is desktop at the counter
+
+- **Assumption:** Staff will use the app mostly on desktop while helping customers place orders. Design desktop-first, while keeping the app usable on mobile.
+- **Why:** The demo supports a counter workflow, where staff are likely to use a workstation.
+- **If this is wrong:** Prioritize mobile and touch interactions more heavily, while retaining a usable desktop layout.

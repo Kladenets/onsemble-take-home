@@ -37,12 +37,24 @@
 - The application must explicitly choose search fields; do not rely on Elasticsearch's default fields. Search `description`, `brand`, `category`, `size`, and `unit` as text. Search `sku` as an exact identifier, never fuzzily.
 - Support exact whole-value matches for the `keyword` fields as well as analyzed text matches. Keep SKU and other exact-value matching separate from fuzzy matching.
 - Use normal analyzed text matching for correctly spelled terms. Also allow fuzzy matching on `description` for misspellings. Rank exact SKU and exact phrase matches above results found only through fuzzy matching.
-- Configure the current synonym candidates as search-time synonym rules: `CU`/`copper`, `ELL`/`elbow`, `PEX-A`/`PEX A`, and `P-TRAP`/`P TRAP`/`PTRAP`. Apply them to relevant searchable text fields, not identifiers. These are demo assumptions based on the sample, not verified industry definitions; record them in `ASSUMPTIONS.md`.
-- Normalize common Unicode forms in both indexed text and queries so they can match the sample's ASCII forms. Support the common fraction glyphs `¼`, `½`, `¾`, `⅛`, `⅜`, `⅝`, and `⅞`, plus `×` as `x` and `″` as `"`. Preserve original source values for display.
+- Define custom analyzers in the index's `settings.analysis` before creating the index. Add a mapping character filter under `settings.analysis.char_filter` to normalize glyphs before tokenization: `¼` → `1/4`, `½` → `1/2`, `¾` → `3/4`, `⅛` → `1/8`, `⅜` → `3/8`, `⅝` → `5/8`, `⅞` → `7/8`, `×` → `x`, and `″` → `"`.
+- Define `product_index` as a custom analyzer using that character filter, the standard tokenizer, and lowercase token filtering. Define `product_search` using the same character filter, tokenizer, and lowercase filtering, plus the `synonym_graph` token filter.
+- Map `description`, `brand`, `category`, `size`, and `unit` as `text` with `product_index` as the index analyzer and `product_search` as the search analyzer. Keep `sku` and each `.keyword` subfield as `keyword`; do not apply fuzzy matching or these text analyzers to them. Analyzer normalization must not change the original `_source` values.
+- Put the current synonym candidates in the search-time analyzer: `CU`/`copper`, `ELL`/`elbow`, `PEX-A`/`PEX A`, and `P-TRAP`/`P TRAP`/`PTRAP`. Apply them to the searchable text fields, not identifiers. These are demo assumptions based on the sample, not verified industry definitions; record them in `ASSUMPTIONS.md`.
+- Glyph equivalence is required for analyzed text search. Exact `keyword` matches remain exact comparisons against the original whole value and do not inherit analyzer normalization.
 - Do not parse search text into typed attributes or apply an exact size filter in the MVP. Keep the complete user query available to text search; ambiguous or incomplete input must not be guessed into filters.
 
-## Verification
+## Testing
 
-- Add a small, curated search test set using the sample catalog. Cover exact SKU, exact field values, exact description phrases, a misspelling, each configured synonym group, and Unicode-to-ASCII glyph equivalents.
-- Verify that exact matches rank above fuzzy-only matches and that fuzzy matching does not affect SKU or exact field-value matching.
-- Use Elasticsearch's analyzer inspection tools as needed to verify punctuation, synonyms, and glyph normalization.
+- Test application logic in isolation where practical, including CSV conversion, SKU validation, and query construction.
+- Use Elasticsearch Testcontainers for integration tests. Start a disposable Elasticsearch instance with the same version, index mapping, and analyzer settings as the local demo. Do not rely on a developer's running Elasticsearch instance.
+- Load the actual 38 product records from the sample CSV into the test index using the same seed and mapping setup as the app. Keep expected SKUs in the curated query cases; do not substitute generated or separately copied product records.
+- Verify index creation, field mappings, numeric conversion, document count, and unique SKU handling. Verify that seeding creates a missing index and leaves an existing index unchanged.
+- Use a curated query set where each case names the expected product SKU(s). Cover exact SKU, exact field value, exact description phrase, a misspelling, each configured synonym group, and Unicode-to-ASCII glyph equivalents. Assert the expected SKU is the top result for unambiguous cases, and that exact matches rank above fuzzy-only matches.
+- Verify that fuzzy matching does not apply to SKU or exact `keyword` fields.
+- Use Elasticsearch's `_analyze` API to test both custom analyzers: glyph-equivalent inputs must produce equivalent terms, and synonyms must expand in the search analyzer but not the index analyzer.
+- Full-application end-to-end tests are not required for the MVP.
+
+## Reference
+
+- [Create a custom analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/create-custom-analyzer)
