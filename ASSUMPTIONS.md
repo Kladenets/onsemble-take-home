@@ -56,3 +56,9 @@ Track assumptions made while shaping and building the demo. For each one, note w
 - **Why:** Customers may build a list over several searches or need to resume after navigating away.
 - **If this is wrong:** Keep state only for the current page/session and avoid restoring old selections unexpectedly.
 - **Provisional approach:** Prefer `localStorage` for this browser-only state: it is simple, offers more room than cookies, and is not automatically sent with every HTTP request. It is also accessible to page JavaScript and stays on that browser/device, so do not store sensitive data and provide a way to clear it. Cookies are more suitable when the server needs the state on requests or needs server-controlled attributes such as `HttpOnly`; they are size-limited and are automatically sent with matching requests. Cookie-consent requirements depend on jurisdiction and purpose, so revisit them if cookies or nonessential tracking are introduced. This is a tradeoff note, not a final implementation choice.
+
+## A10. Initial search synonyms are demo assumptions
+
+- **Assumption:** For the MVP, `CU` means copper, `ELL` means elbow, and `PEX-A`/`PEX A` and `P-TRAP`/`P TRAP`/`PTRAP` are spelling variants.
+- **Why:** These forms appear in the sample product descriptions and provide concrete synonym cases to implement and test.
+- **If this is wrong:** Remove or revise the affected synonym rules. Do not treat these candidates as verified industry terminology or expand other abbreviations without evidence.
