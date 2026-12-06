@@ -2,6 +2,7 @@ import type { estypes } from '@elastic/elasticsearch';
 
 export const ELASTICSEARCH_VERSION = '9.5.1';
 export const PRODUCT_INDEX = 'onsemble-products';
+export const PRODUCT_PREFIX_LENGTHS = { min_chars: 3, max_chars: 12 };
 
 export interface Product {
   sku: string;
@@ -79,8 +80,8 @@ export const productIndexDefinition = {
     dynamic: 'strict',
     properties: {
       sku: { type: 'keyword' },
-      description: productText,
-      brand: productTextWithKeyword,
+      description: { ...productText, index_prefixes: PRODUCT_PREFIX_LENGTHS },
+      brand: { ...productTextWithKeyword, index_prefixes: PRODUCT_PREFIX_LENGTHS },
       category: productTextWithKeyword,
       size: productTextWithKeyword,
       unit: productTextWithKeyword,

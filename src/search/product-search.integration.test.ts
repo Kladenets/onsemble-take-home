@@ -46,7 +46,11 @@ it('creates the explicit mapping and indexes 38 searchable products with numeric
     dynamic: 'strict',
     properties: {
       sku: { type: 'keyword' },
-      description: { type: 'text', analyzer: 'product_index', search_analyzer: 'product_search' },
+      description: {
+        type: 'text', analyzer: 'product_index', search_analyzer: 'product_search',
+        index_prefixes: { min_chars: 3, max_chars: 12 },
+      },
+      brand: { type: 'text', index_prefixes: { min_chars: 3, max_chars: 12 } },
       size: { type: 'text', fields: { keyword: { type: 'keyword' } } },
       price: { type: 'scaled_float', scaling_factor: 100 },
       in_stock: { type: 'integer' },
@@ -88,6 +92,24 @@ it('finds all exact BrassCraft brand matches', async () => {
 
 it('can match a brand and a description term in the same query', async () => {
   expect(await searchSkus('SharkBite elbow')).toEqual(expect.arrayContaining(['SB-U248LF', 'SB-U256LF']));
+});
+
+it('ranks copper prefix matches ahead of unrelated description typos for copp', async () => {
+  const skus = await searchSkus('copp');
+  expect(skus.slice(0, 5)).toEqual(expect.arrayContaining([
+    'CU-L-050-10', 'CU-L-075-10', 'CU-M-075-10', 'CU-L-100-10', 'STRAP-CU-075',
+  ]));
+});
+
+it('finds Mueller products for the brand prefix muell', async () => {
+  expect(await searchSkus('muell')).toEqual(expect.arrayContaining([
+    'CU-L-050-10', 'CU-L-075-10', 'CU-M-075-10', 'CU-L-100-10',
+  ]));
+});
+
+it('matches earlier words across fields before completing the final word', async () => {
+  const skus = await searchSkus('NIBCO valv');
+  expect(skus.sort()).toEqual(['NIB-BV-050', 'NIB-BV-075']);
 });
 
 it('ranks exact terms above a fuzzy-only hit and never fuzzes an SKU', async () => {

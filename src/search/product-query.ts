@@ -1,12 +1,41 @@
 import type { estypes } from '@elastic/elasticsearch';
-import { WHOLE_VALUE_FIELDS } from './product-index.ts';
+import { PRODUCT_PREFIX_LENGTHS, WHOLE_VALUE_FIELDS } from './product-index.ts';
 
 const searchableFields = ['description^3', 'brand^2', 'category', 'size^2', 'unit'];
+
+function buildPrefixClause(query: string) {
+  const lastWord = /(?:^|\s)(\p{L}+)$/u.exec(query);
+  if (!lastWord) return;
+
+  const prefix = lastWord[1];
+  const length = Array.from(prefix).length;
+  if (length < PRODUCT_PREFIX_LENGTHS.min_chars || length > PRODUCT_PREFIX_LENGTHS.max_chars) return;
+
+  const earlierTerms = query.slice(0, lastWord.index);
+  return {
+    bool: {
+      must: {
+        multi_match: {
+          query: prefix,
+          type: 'bool_prefix',
+          fields: ['description', 'brand'],
+          analyzer: 'product_index',
+        },
+      },
+      ...(earlierTerms && {
+        // Earlier words still match across fields, including brand and description.
+        filter: { combined_fields: { query: earlierTerms, fields: searchableFields, operator: 'and' } },
+      }),
+      boost: 0.5,
+    },
+  } satisfies NonNullable<estypes.QueryDslQueryContainer>;
+}
 
 export function buildProductQuery(input: string) {
   const query = input.trim();
   if (!query) return { match_none: {} };
 
+  const prefixClause = buildPrefixClause(query);
   return {
     bool: {
       minimum_should_match: 1,
@@ -36,6 +65,7 @@ export function buildProductQuery(input: string) {
             },
           },
         },
+        ...(prefixClause ? [prefixClause] : []),
       ],
     },
   } satisfies NonNullable<estypes.QueryDslQueryContainer>;
