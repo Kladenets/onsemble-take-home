@@ -46,7 +46,7 @@ const searchConfig = {
       return { ...await next({ ...state, searchTerm: term }, config), resultSearchTerm: term, error: '' };
     } catch {
       // Resolve failures through the driver's sequencer just like successful searches.
-      return { ...emptyResult, error: 'The catalog couldn’t be reached. Try again.' };
+      return { ...emptyResult, error: 'Search failed. Try again.' };
     }
   },
 } satisfies ComponentProps<typeof SearchProvider>['config'];

@@ -28,7 +28,7 @@ function searchResponse(products: Array<typeof elbow> = []) {
 
 function renderCatalog() {
   render(<MantineProvider env="test" forceColorScheme="light"><CatalogApp /></MantineProvider>);
-  return screen.getByRole('searchbox', { name: 'Search products' });
+  return screen.getByRole('searchbox', { name: 'Search products' }) as HTMLInputElement;
 }
 
 beforeEach(() => {
@@ -110,6 +110,25 @@ it('distinguishes no matches from an error and lets staff retry', async () => {
   expect(await screen.findByText('No products found')).toBeTruthy();
   fireEvent.change(input, { target: { value: elbow.sku } });
   expect((await screen.findByRole('alert')).textContent).toContain('Search unavailable');
+  fireEvent.click(screen.getByRole('button', { name: 'Retry search' }));
+  expect(document.activeElement).toBe(input);
+  expect(await screen.findByText(elbow.sku)).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('shows a generic error for an Elasticsearch HTTP failure and lets staff retry', async () => {
+  const fetchSearch = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ error: { reason: 'sensitive internal detail' } }, { status: 503 }))
+    .mockResolvedValueOnce(searchResponse([elbow]));
+  vi.stubGlobal('fetch', fetchSearch);
+  const input = renderCatalog();
+
+  fireEvent.change(input, { target: { value: 'copper' } });
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('Search failed. Try again.');
+  expect(alert.textContent).not.toContain('sensitive internal detail');
+  expect(input.value).toBe('copper');
+
   fireEvent.click(screen.getByRole('button', { name: 'Retry search' }));
   expect(document.activeElement).toBe(input);
   expect(await screen.findByText(elbow.sku)).toBeTruthy();

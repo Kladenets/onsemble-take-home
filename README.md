@@ -9,13 +9,22 @@ This React and TypeScript demo searches the 38 supplied products in Elasticsearc
 For a local clone, use Node.js 24, npm, and a running Docker engine with Docker Compose on Linux, macOS, or WSL2. Keep ports 9200 and 5173 available. The Codespaces devcontainer supplies the same tools.
 
 ```sh
+npm run demo
+```
+
+`npm run demo` installs dependencies, checks Node.js and Docker/Compose, starts Elasticsearch, seeds the sample catalog if needed, and runs the Vite dev server. Open [localhost:5173](http://localhost:5173), or the private **Product search** port in Codespaces. Start Local generates the Elasticsearch credentials; Vite keeps the API key server-side. No manual key setup is needed.
+
+To run the steps individually:
+
+```sh
 npm ci
+npm run preflight
 npm run elastic:start
 npm run seed
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173), or the private **Product search** port in Codespaces. Start Local generates the Elasticsearch credentials; Vite keeps the API key server-side. No manual key setup is needed.
+`npm run seed` creates the index only if it doesn't already exist; it leaves an existing catalog unchanged. If you edit the CSV, recreate the index before seeding again. `npm run dev` starts only the UI and assumes Elasticsearch is already running.
 
 | Try | What to look for |
 | --- | --- |
@@ -32,8 +41,6 @@ npm run test:integration  # Testcontainers loads the same CSV into a fresh Elast
 npm run build             # Type-check and build without a running Elasticsearch instance
 ```
 
-Use `npm run dev` for live search; the static build does not include the local proxy.
-
 ## Assumptions
 
 The demo assumes an internal counter workflow, one product lookup at a time, and a read-only catalog snapshot. See [`ASSUMPTIONS.md`](ASSUMPTIONS.md) for the full list and what would change if each assumption is wrong.
@@ -49,7 +56,7 @@ The demo assumes an internal counter workflow, one product lookup at a time, and
 
 ## What’s rough and what I’d do next
 
-The demo is search-only, and price and stock come from the sample snapshot. The data is also seeded once and doesn't change; updating anything in the index would require rebuilding it manually after editing the sample products data. Search normalizes common fraction notation, but it doesn’t distinguish an order quantity from a mixed size like `2 1/2 elbows`, so a catalog with both sizes could return both 2-1/2 and 1/2 size parts. The sample doesn't include a 2-1/2 elbow to demonstrate that case. Prefix matching is only for the final word in descriptions and brands; SKU matching is exact. The sample tests show how matching works; they don’t establish production relevance or performance. The local Elasticsearch container uses a generated API key, but there's no app-level user authentication or authorization, and the Vite proxy is only for local development. Elasticsearch is my whole backend at this point, I'm assuming there is more data than just what's in the sample product document, so would be good to connect to that source. The Elasticsearch configuration is also probably too simplistic; for a production application we'd need better synonym and analyzer coverage, along with better tokenization/prefix searching probably, could tune the ranking a bit more too.
+The demo is search-only and the demo script is a little coarse, it runs npm ci every time but it's simple and the app is small. The price and stock come from the sample snapshot. The data is also seeded once and doesn't change; updating anything in the index would require rebuilding it manually after editing the sample products data. Search normalizes common fraction notation, but it doesn’t distinguish an order quantity from a mixed size like `2 1/2 elbows`, so a catalog with both sizes could return both 2-1/2 and 1/2 size parts. The sample doesn't include a 2-1/2 elbow to demonstrate that case. Prefix matching is only for the final word in descriptions and brands; SKU matching is exact. The sample tests show how matching works; they don’t establish production relevance or performance. The local Elasticsearch container uses a generated API key, but there's no app-level user authentication or authorization, and the Vite proxy is only for local development. Elasticsearch is my whole backend at this point, I'm assuming there is more data than just what's in the sample product document, so would be good to connect to that source. The Elasticsearch configuration is also probably too simplistic; for a production application we'd need better synonym and analyzer coverage, along with better tokenization/prefix searching probably, could tune the ranking a bit more too.
 
 I’d first check ranking against a real catalog and counter queries, then add a selected-products list with quantities. I’d also add workflows with browser end-to-end tests and automated PR checks for linting, tests, vulnerabilities, dependency updates, accessibility audits, etc. See [`NEXT_STEPS.md`](NEXT_STEPS.md) for the rest.
 

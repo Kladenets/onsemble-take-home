@@ -37,6 +37,7 @@
 
 ## Search behavior
 
+- Distinguish a successful zero-hit response from a failed search request. Surface failures to the UI without exposing raw Elasticsearch error details or credentials to the browser.
 - The application must explicitly choose search fields; do not rely on Elasticsearch's default fields. Search `description`, `brand`, `category`, `size`, and `unit` as text. Search `sku` as an exact identifier, never fuzzily.
 - Support exact whole-value matches for the `keyword` fields as well as analyzed text matches. Keep SKU and other exact-value matching separate from fuzzy matching.
 - Use normal analyzed text matching for correctly spelled terms. Allow fuzzy matching on `description` for misspellings, keeping the sample's short fraction terms exact. Rank exact SKU and exact phrase matches above results found only through fuzzy matching.
@@ -47,6 +48,7 @@
 - Put the current synonym candidates in the search-time analyzer: `CU`/`copper`, `ELL`/`elbow`, `PEX-A`/`PEX A`, and `P-TRAP`/`P TRAP`/`PTRAP`. Apply them to the searchable text fields, not identifiers. These are demo assumptions based on the sample, not verified industry definitions; record them in `ASSUMPTIONS.md`.
 - For analyzed text search, treat `3 / 4`, `3⁄4`, `3/4 in`, `3/4"`, and `¾` alike without converting units. Exact `keyword` matches compare the original whole value.
 - Do not parse search text into typed attributes or apply an exact size filter in the MVP. Keep the complete user query available to text search; ambiguous or incomplete input must not be guessed into filters.
+- Future work: bound search request duration and cancel timed-out requests so a stalled request cannot leave the UI loading indefinitely.
 
 ## Testing
 

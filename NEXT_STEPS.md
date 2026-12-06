@@ -8,6 +8,7 @@
 - If the demo is productized, proxy Elasticsearch through a backend, use scoped credentials, and connect a real product-data source.
 - Map the remaining Unicode fraction glyphs. Normalize mixed-number forms like `1-1/2`, `1 1/2`, and `1½` to one token (`1-1/2`). When input is ambiguous, search both interpretations: `2 1/2 elbows` can return both `1/2`-inch and `2-1/2`-inch elbows without assuming a quantity.
 - Add cautious size extraction and exact normalized-size filtering for unambiguous inputs.
+- Add a bounded search timeout with cancellation so a stalled Elasticsearch request becomes a recoverable UI error instead of leaving the loading indicator running indefinitely.
 - Generate 10–15 million unique synthetic products in the sample catalog's style and index them in a separate index in the local Elasticsearch container. Benchmark bulk indexing, storage, and representative search workloads while varying primary-shard counts (including one or two additional shards) and replica settings. On a single-node container replicas stay unassigned, so use a multi-node setup if testing replica allocation or failover.
 - Capture search misses as synonym suggestions for human review; never trust them automatically.
 - Add a “Find similar products” action for saved items whose SKUs are no longer in the catalog; let users choose replacements rather than silently swapping products.
